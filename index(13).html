@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget du Ménage — Préparation à l'évaluation</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg2: #111827;
+  --bg3: #1a2236;
+  --card: #1e293b;
+  --accent: #22d68a;
+  --orange: #ff8a3d;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --border: #2a3654;
+  --radius: 14px;
+  --success: #22d68a;
+  --error: #ff4060;
+  --warning: #ff8a3d;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* HEADER */
+.app-header { position:sticky; top:0; z-index:100; background:rgba(10,14,23,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.app-title { font-weight:800; font-size:1.1rem; color:var(--accent); }
+.header-stats { display:flex; gap:16px; align-items:center; font-size:0.82rem; }
+.stat-box { display:flex; align-items:center; gap:4px; }
+.stat-box .val { font-weight:700; color:var(--accent); font-family:'Space Mono',monospace; }
+.stat-box .lbl { color:var(--text2); font-size:0.72rem; }
+
+/* PROGRESS BAR */
+.progress-wrap { width:100%; max-width:200px; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),#4ade80); border-radius:3px; transition:width 0.5s ease; }
+
+/* SCREENS */
+.screen { display:none; animation:fadeIn 0.4s ease; }
+.screen.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* WELCOME */
+.welcome { text-align:center; padding:60px 20px; max-width:700px; margin:0 auto; }
+.welcome h1 { font-size:2.2rem; font-weight:900; margin-bottom:8px; background:linear-gradient(135deg,var(--accent),#4ade80,var(--orange)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.welcome .subtitle { color:var(--text2); font-size:1.05rem; margin-bottom:32px; line-height:1.6; }
+.welcome .badge { display:inline-block; background:rgba(34,214,138,0.1); border:1px solid rgba(34,214,138,0.3); border-radius:20px; padding:6px 16px; font-size:0.82rem; color:var(--accent); margin-bottom:24px; }
+
+/* BUTTONS */
+.btn { display:inline-flex; align-items:center; gap:8px; padding:14px 28px; border-radius:var(--radius); font-family:'Outfit',sans-serif; font-weight:700; font-size:1rem; cursor:pointer; border:none; transition:all 0.25s ease; }
+.btn-primary { background:var(--accent); color:#0a0e17; }
+.btn-primary:hover { background:#3ae89e; transform:translateY(-2px); box-shadow:0 8px 24px rgba(34,214,138,0.3); }
+.btn-secondary { background:var(--bg3); color:var(--text); border:1px solid var(--border); }
+.btn-secondary:hover { background:var(--card); border-color:var(--accent); }
+.btn-orange { background:var(--orange); color:#fff; }
+.btn-sm { padding:10px 20px; font-size:0.88rem; }
+.btn-disabled { opacity:0.4; pointer-events:none; }
+.btn-lb { background:transparent; border:1px solid var(--border); color:var(--text2); padding:10px 18px; font-size:0.85rem; }
+.btn-lb:hover { border-color:var(--accent); color:var(--accent); }
+
+/* HUB */
+.hub { padding:24px 20px; max-width:900px; margin:0 auto; }
+.hub h2 { font-size:1.5rem; font-weight:800; margin-bottom:20px; }
+.level-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+.level-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; cursor:pointer; transition:all 0.3s ease; position:relative; overflow:hidden; }
+.level-card:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+.level-card.locked { opacity:0.5; pointer-events:none; }
+.level-card.completed { border-color:var(--accent); }
+.level-card .lvl-num { font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--accent); margin-bottom:6px; }
+.level-card .lvl-title { font-weight:700; font-size:1.05rem; margin-bottom:6px; }
+.level-card .lvl-desc { font-size:0.82rem; color:var(--text2); line-height:1.4; }
+.level-card .lvl-stars { position:absolute; top:16px; right:16px; font-size:1.2rem; }
+.level-card .lvl-tag { display:inline-block; background:rgba(34,214,138,0.1); color:var(--accent); font-size:0.7rem; font-weight:600; padding:3px 8px; border-radius:6px; margin-top:8px; }
+
+/* EXERCISE SCREEN */
+.exercise-screen { padding:20px; max-width:800px; margin:0 auto; }
+.theory-box { background:linear-gradient(135deg,rgba(34,214,138,0.08),rgba(74,222,128,0.04)); border:1px solid rgba(34,214,138,0.2); border-radius:var(--radius); padding:24px; margin-bottom:24px; }
+.theory-box h3 { color:var(--accent); font-size:1.1rem; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.theory-box p, .theory-box li { font-size:0.92rem; color:var(--text); line-height:1.7; margin-bottom:8px; }
+.theory-box strong { color:var(--accent); }
+.theory-box .example-box { background:rgba(255,138,61,0.08); border:1px solid rgba(255,138,61,0.2); border-radius:10px; padding:14px; margin-top:12px; }
+.theory-box .example-box .ex-title { color:var(--orange); font-weight:700; font-size:0.85rem; margin-bottom:6px; }
+
+.question-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:16px; }
+.q-number { font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--accent); margin-bottom:8px; }
+.q-text { font-size:1rem; font-weight:600; margin-bottom:16px; line-height:1.5; }
+
+/* QCM OPTIONS */
+.options { display:flex; flex-direction:column; gap:10px; }
+.option { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--bg3); border:2px solid var(--border); border-radius:12px; cursor:pointer; transition:all 0.2s ease; font-size:0.92rem; }
+.option:hover { border-color:var(--text3); background:rgba(255,255,255,0.03); }
+.option.selected { border-color:var(--accent); background:rgba(34,214,138,0.08); }
+.option.correct { border-color:var(--success); background:rgba(34,214,138,0.12); }
+.option.incorrect { border-color:var(--error); background:rgba(255,64,96,0.08); }
+.option .dot { width:20px; height:20px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; }
+.option.selected .dot { border-color:var(--accent); background:var(--accent); color:#0a0e17; }
+.option.correct .dot { border-color:var(--success); background:var(--success); color:#fff; }
+.option.incorrect .dot { border-color:var(--error); background:var(--error); color:#fff; }
+
+/* VF */
+.vf-options { display:flex; gap:12px; margin-bottom:12px; }
+.vf-btn { flex:1; padding:14px; border-radius:12px; border:2px solid var(--border); background:var(--bg3); cursor:pointer; font-family:'Outfit',sans-serif; font-size:1rem; font-weight:600; color:var(--text); transition:all 0.2s; }
+.vf-btn:hover { border-color:var(--text3); }
+.vf-btn.selected { border-color:var(--accent); background:rgba(34,214,138,0.1); }
+.vf-btn.correct { border-color:var(--success); background:rgba(34,214,138,0.15); }
+.vf-btn.incorrect { border-color:var(--error); background:rgba(255,64,96,0.1); }
+
+/* INPUT */
+.input-field { width:100%; padding:14px 16px; background:var(--bg3); border:2px solid var(--border); border-radius:12px; color:var(--text); font-family:'Outfit',sans-serif; font-size:1rem; outline:none; transition:border-color 0.2s; }
+.input-field:focus { border-color:var(--accent); }
+.input-field.correct { border-color:var(--success); }
+.input-field.incorrect { border-color:var(--error); }
+
+/* DRAG DROP */
+.drag-zone { min-height:60px; background:var(--bg3); border:2px dashed var(--border); border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; transition:all 0.2s; }
+.drag-zone.over { border-color:var(--accent); background:rgba(34,214,138,0.05); }
+.drag-item { padding:8px 14px; background:var(--card); border:1px solid var(--border); border-radius:8px; cursor:grab; font-size:0.88rem; user-select:none; transition:all 0.2s; }
+.drag-item:active { cursor:grabbing; opacity:0.7; }
+.drag-item.correct { background:rgba(34,214,138,0.15); border-color:var(--success); }
+.drag-item.incorrect { background:rgba(255,64,96,0.1); border-color:var(--error); }
+
+/* BUDGET TABLE */
+.budget-table { width:100%; border-collapse:collapse; font-size:0.88rem; margin:16px 0; }
+.budget-table th { background:var(--bg3); padding:10px 12px; text-align:left; font-weight:700; border-bottom:2px solid var(--accent); }
+.budget-table td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.budget-table .total-row { font-weight:700; background:rgba(34,214,138,0.05); }
+.budget-table input { width:100px; padding:8px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:'Outfit',sans-serif; font-size:0.88rem; text-align:right; }
+.budget-table input:focus { border-color:var(--accent); outline:none; }
+
+/* FEEDBACK */
+.feedback { padding:14px 18px; border-radius:12px; margin-top:12px; font-size:0.9rem; line-height:1.5; display:none; animation:fadeIn 0.3s ease; }
+.feedback.show { display:block; }
+.feedback.success { background:rgba(34,214,138,0.1); border:1px solid rgba(34,214,138,0.3); color:#86efac; }
+.feedback.error { background:rgba(255,64,96,0.08); border:1px solid rgba(255,64,96,0.2); color:#fca5a5; }
+.feedback.hint { background:rgba(255,138,61,0.08); border:1px solid rgba(255,138,61,0.2); color:#fdba74; }
+
+/* BILAN */
+.bilan { padding:24px 20px; max-width:700px; margin:0 auto; text-align:center; }
+.bilan h2 { font-size:1.6rem; font-weight:800; margin-bottom:20px; }
+.bilan-table { width:100%; border-collapse:collapse; margin:20px 0; text-align:left; }
+.bilan-table th { padding:10px; background:var(--bg3); font-weight:700; font-size:0.85rem; border-bottom:2px solid var(--accent); }
+.bilan-table td { padding:10px; border-bottom:1px solid var(--border); font-size:0.9rem; }
+.bilan .medal { font-size:3rem; margin:16px 0; }
+.bilan .grade { font-size:1.3rem; font-weight:800; padding:8px 24px; border-radius:var(--radius); display:inline-block; margin:12px 0; }
+.grade-a { background:rgba(34,214,138,0.15); color:var(--accent); border:2px solid var(--accent); }
+.grade-b { background:rgba(74,222,128,0.1); color:#4ade80; border:2px solid #4ade80; }
+.grade-c { background:rgba(255,138,61,0.1); color:var(--orange); border:2px solid var(--orange); }
+.grade-d { background:rgba(255,64,96,0.1); color:var(--error); border:2px solid var(--error); }
+
+.legend { display:flex; justify-content:center; gap:20px; margin:16px 0; font-size:0.85rem; }
+.legend span { display:flex; align-items:center; gap:6px; }
+.legend .dot-g { width:12px; height:12px; border-radius:50%; background:var(--success); }
+.legend .dot-o { width:12px; height:12px; border-radius:50%; background:var(--orange); }
+.legend .dot-r { width:12px; height:12px; border-radius:50%; background:var(--error); }
+
+/* MODAL */
+.modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(8px); z-index:1000; display:none; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:32px; max-width:440px; width:100%; animation:slideUp 0.35s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.modal h3 { font-size:1.2rem; font-weight:700; margin-bottom:16px; }
+.modal .input-wrap { margin-bottom:16px; }
+.modal .input-wrap label { display:block; font-size:0.85rem; color:var(--text2); margin-bottom:6px; }
+.modal .error-msg { color:var(--error); font-size:0.82rem; margin-top:6px; display:none; }
+
+/* CONFETTI */
+.confetti-container { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; overflow:hidden; }
+.confetti-piece { position:absolute; width:10px; height:10px; top:-10px; animation:confettiFall 3s ease-out forwards; }
+@keyframes confettiFall { 0%{transform:translateY(0) rotate(0deg); opacity:1;} 100%{transform:translateY(100vh) rotate(720deg); opacity:0;} }
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+  .welcome h1 { font-size:1.6rem; }
+  .level-grid { grid-template-columns:1fr; }
+  .header-stats { gap:10px; }
+  .app-title { font-size:0.95rem; }
+  .legend { flex-wrap:wrap; }
+}
+@media(max-width:480px) {
+  .exercise-screen { padding:12px; }
+  .question-card { padding:16px; }
+  .theory-box { padding:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="app-title">📊 Budget du Ménage</div>
+  <div class="header-stats" id="headerStats" style="display:none;">
+    <div class="stat-box"><span class="val" id="hScore">0</span><span class="lbl">pts</span></div>
+    <div class="stat-box"><span class="val" id="hStreak">0</span><span class="lbl">🔥</span></div>
+    <div class="progress-wrap"><div class="progress-fill" id="hProgress" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <h3>👤 Identifie-toi</h3>
+    <p style="color:var(--text2);font-size:0.9rem;margin-bottom:16px;">Entre ton adresse email scolaire pour commencer.</p>
+    <div class="input-wrap">
+      <label>Adresse email</label>
+      <input type="email" class="input-field" id="emailInput" placeholder="prenom.nom@eleve.istlm.be" autocomplete="email">
+      <div class="error-msg" id="emailError">Email non reconnu. Vérifie ton adresse.</div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="validateEmail()">Commencer 🚀</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD MODAL -->
+<div class="modal-overlay" id="lbModal">
+  <div class="modal" style="max-width:560px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="margin:0;">🏆 Classement</h3>
+      <button onclick="closeLB()" style="background:none;border:none;color:var(--text2);font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn btn-sm btn-secondary lbTab active" onclick="loadLB('app')">📊 Cette app</button>
+      <button class="btn btn-sm btn-secondary lbTab" onclick="loadLB('global')">🌍 Général</button>
+    </div>
+    <div id="lbContent" style="max-height:400px;overflow-y:auto;"><div style="text-align:center;padding:40px;color:var(--text2);">Chargement...</div></div>
+  </div>
+</div>
+
+<!-- SCREEN: WELCOME -->
+<div class="screen active" id="screenWelcome">
+  <div class="welcome">
+    <div class="badge">🎓 Préparation à l'évaluation</div>
+    <h1>Le Budget du Ménage</h1>
+    <p class="subtitle">Révise toutes les notions du cours à travers <strong>7 niveaux progressifs</strong> avec des rappels théoriques illustrés, des exercices variés et un cas pratique complet. Prépare-toi au mieux pour ton évaluation !</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:24px;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--accent);">7</div>
+        <div style="font-size:0.78rem;color:var(--text2);">Niveaux</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--orange);">45+</div>
+        <div style="font-size:0.78rem;color:var(--text2);">Questions</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:800;color:#a78bfa;">30</div>
+        <div style="font-size:0.78rem;color:var(--text2);">Minutes</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showEmailModal()">Commencer 🚀</button>
+      <button class="btn btn-lb" onclick="openLB()">🏆 Classement</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: HUB -->
+<div class="screen" id="screenHub">
+  <div class="hub">
+    <h2>📚 Choisis ton niveau</h2>
+    <div class="level-grid" id="levelGrid"></div>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn btn-lb" onclick="openLB()">🏆 Classement</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: EXERCISE -->
+<div class="screen" id="screenExercise">
+  <div class="exercise-screen" id="exerciseContent"></div>
+</div>
+
+<!-- SCREEN: LEVEL BILAN -->
+<div class="screen" id="screenLevelBilan">
+  <div class="bilan" id="levelBilanContent"></div>
+</div>
+
+<!-- SCREEN: FINAL BILAN -->
+<div class="screen" id="screenFinalBilan">
+  <div class="bilan" id="finalBilanContent"></div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confettiBox"></div>
+
+<script>
+// ============================================================
+// TRACKING CONFIG
+// ============================================================
+const TRACKING = {
+  scriptUrl: 'https://script.google.com/macros/s/AKfycbx9bRMVuHU2mgFLii1KcQXD3LdZahnDH1rf1cWv9RuDvQAt0l3VtLtxzmbH7MtpJWRjfA/exec',
+  appName: 'Budget du Ménage — Prépa Éval',
+  totalNiveaux: 7,
+  sessionId: null
+};
+
+const APP = {
+  email: null,
+  classe: null,
+  score: 0,
+  maxScore: 0,
+  streak: 0,
+  currentLevel: -1,
+  currentQ: 0,
+  completedExercises: [],
+  exerciseTimes: {},
+  exerciseScores: {},
+  scoreBeforeExercise: 0,
+  globalTimerStart: null,
+  levelResults: {} // per level: {green, orange, red, total, maxPts}
+};
+
+// ============================================================
+// LEVELS DATA
+// ============================================================
+const LEVELS = [
+  {
+    id: 0,
+    title: "Les bases du budget",
+    desc: "Définition, budget prévisionnel vs réel, recettes et dépenses",
+    tag: "Mémoriser / Comprendre",
+    theory: `
+      <h3>📖 Rappel théorique — Qu'est-ce qu'un budget ?</h3>
+      <p>Un <strong>budget</strong> est un <strong>tableau</strong> qui planifie les <strong>recettes</strong> (argent qui rentre) et les <strong>dépenses</strong> (argent qui sort) sur une période donnée (généralement un mois).</p>
+      <p>Il existe deux types de budget :</p>
+      <ul style="margin-left:20px;">
+        <li><strong>Budget prévisionnel</strong> = ce qu'on <strong>prévoit</strong> de recevoir et dépenser</li>
+        <li><strong>Budget réel</strong> = ce qui s'est <strong>vraiment passé</strong></li>
+      </ul>
+      <p>Comparer les deux permet d'<strong>analyser les écarts</strong> et d'<strong>améliorer sa gestion</strong> future.</p>
+      <div class="example-box">
+        <div class="ex-title">💡 Exemple concret</div>
+        <p>Sarah prévoit de dépenser 30 € en sorties ce mois-ci (budget prévisionnel). À la fin du mois, elle en a dépensé 45 € (budget réel). L'écart de 15 € l'aide à mieux prévoir le mois suivant.</p>
+      </div>
+    `,
+    questions: [
+      {
+        type: 'qcm', text: "Quelle est la définition exacte d'un budget prévisionnel ?",
+        options: ["Un relevé bancaire affichant le solde restant à la fin du mois","Un tableau qui planifie les revenus et les dépenses prévus sur un mois","Une liste des crédits en cours auprès de la banque","Un document émis par le CPAS pour les familles en difficulté"],
+        correct: 1, pts: 2,
+        hint: "Pense au mot 'prévisionnel'... Cela vient du verbe 'prévoir'. Quel type de document sert à prévoir ?",
+        explanation: "Un budget prévisionnel est un TABLEAU qui reprend l'ensemble des PRÉVISIONS des DÉPENSES et des RECETTES sur une période déterminée."
+      },
+      {
+        type: 'qcm', text: "Pourquoi est-il indispensable de comparer le budget prévisionnel et le budget réel ?",
+        options: ["Pour s'assurer que les revenus sont toujours supérieurs aux dépenses","Pour analyser les écarts et améliorer la gestion future","Pour obtenir un remboursement de la mutuelle","Pour calculer les allocations familiales"],
+        correct: 1, pts: 2,
+        hint: "La comparaison sert à comprendre ce qui a changé entre ce qu'on avait prévu et ce qui s'est passé...",
+        explanation: "Comparer les deux budgets permet d'identifier les écarts, comprendre les raisons (dépenses imprévues, changement de revenus) et s'améliorer."
+      },
+      {
+        type: 'qcm', text: "Parmi ces options, laquelle constitue une recette (revenu) ?",
+        options: ["Le paiement d'un abonnement de streaming","La facture d'électricité","L'argent de poche et les cadeaux","L'achat de vêtements"],
+        correct: 2, pts: 2,
+        hint: "Une recette, c'est de l'argent qui RENTRE. Un abonnement ou une facture, c'est de l'argent qui SORT...",
+        explanation: "L'argent de poche est de l'argent qui rentre (recette). Les abonnements, factures et achats sont des dépenses (argent qui sort)."
+      },
+      {
+        type: 'fill', text: "Complète : « Un budget ________ représente ce qu'on prévoit, tandis qu'un budget ________ représente ce qui s'est vraiment passé. »",
+        answers: [["prévisionnel","previsionnel"],["réel","reel"]], pts: 2,
+        hint: "L'un regarde vers le futur (ce qu'on prévoit), l'autre regarde ce qui s'est passé...",
+        explanation: "Le budget PRÉVISIONNEL = les prévisions. Le budget RÉEL = ce qui s'est effectivement passé."
+      },
+      {
+        type: 'fill', text: "Complète : « Les ________ sont l'argent qui rentre et les ________ sont l'argent qui sort. »",
+        answers: [["recettes","revenus"],["dépenses","depenses"]], pts: 2,
+        hint: "L'argent qui rentre a un nom qui commence par 'R'...",
+        explanation: "Les RECETTES (ou revenus) = argent qui rentre. Les DÉPENSES = argent qui sort."
+      }
+    ]
+  },
+  {
+    id: 1,
+    title: "Types de dépenses et priorités",
+    desc: "Fixes, courantes, loisirs — et les priorités pour économiser",
+    tag: "Comprendre / Appliquer",
+    theory: `
+      <h3>📖 Rappel théorique — Les 3 catégories de dépenses</h3>
+      <p>Les dépenses sont classées par <strong>priorité</strong> :</p>
+      <ul style="margin-left:20px;">
+        <li>🔴 <strong>Priorité 1 — Fixes obligatoires</strong> : loyer, assurances, abonnements, remboursement de crédit. On ne peut pas les éviter.</li>
+        <li>🟠 <strong>Priorité 2 — Variables courantes</strong> : nourriture, transport, vêtements, soins médicaux. Nécessaires mais <strong>modulables</strong> (on peut dépenser plus ou moins).</li>
+        <li>🟢 <strong>Priorité 3 — Loisirs / Envies</strong> : cinéma, restaurant, vacances, shopping plaisir. <strong>Non essentielles</strong>.</li>
+      </ul>
+      <p>Pour économiser, on réduit d'abord les <strong>loisirs</strong> (priorité 3), puis les <strong>dépenses variables</strong> (priorité 2).</p>
+      <div class="example-box">
+        <div class="ex-title">💡 Exemple</div>
+        <p>Tom veut économiser. Il peut réduire ses sorties au restaurant (loisir) plutôt que de couper ses courses alimentaires (variable courante) ou arrêter de payer son loyer (fixe obligatoire).</p>
+      </div>
+    `,
+    questions: [
+      {
+        type: 'qcm', text: "Comment sont classées les dépenses telles que le loyer et les abonnements mensuels ?",
+        options: ["Dépenses variables courantes (Priorité 2)","Dépenses fixes obligatoires (Priorité 1)","Dépenses de loisirs (Priorité 3)","Dépenses exceptionnelles"],
+        correct: 1, pts: 2,
+        hint: "Le loyer et les abonnements reviennent chaque mois au même montant. Ce sont des dépenses qu'on est obligé de payer...",
+        explanation: "Le loyer et les abonnements sont des dépenses FIXES OBLIGATOIRES (Priorité 1) car elles sont incontournables et reviennent chaque mois."
+      },
+      {
+        type: 'qcm', text: "Quelle catégorie de dépenses doit-on réduire en premier pour économiser ?",
+        options: ["Les dépenses fixes obligatoires comme le loyer","Les dépenses variables nécessaires comme la nourriture","Les loisirs et les envies (catégorie non essentielle)","Toutes les catégories en même temps"],
+        correct: 2, pts: 2,
+        hint: "Quand tu veux économiser, tu commences par couper ce qui n'est PAS essentiel à ta survie...",
+        explanation: "On réduit d'abord les LOISIRS (non essentiels), puis éventuellement les variables courantes. Le loyer (fixe) ne peut pas être réduit facilement."
+      },
+      {
+        type: 'classify', text: "Classe chaque dépense dans la bonne catégorie :",
+        items: [
+          {name:"Loyer", cat:"fixe"}, {name:"Courses alimentaires", cat:"courante"},
+          {name:"Abonnement Internet", cat:"fixe"}, {name:"Sortie au restaurant", cat:"loisir"},
+          {name:"Essence voiture", cat:"courante"}, {name:"Billet de cinéma", cat:"loisir"},
+          {name:"Assurance voiture", cat:"fixe"}, {name:"Achat de vêtements", cat:"courante"},
+          {name:"Abonnement Netflix", cat:"loisir"}, {name:"Remboursement crédit", cat:"fixe"},
+          {name:"Frais médicaux", cat:"courante"}, {name:"Vacances à la mer", cat:"loisir"}
+        ],
+        categories: ["fixe","courante","loisir"],
+        catLabels: ["Fixe obligatoire","Variable courante","Loisir / Envie"],
+        pts: 6,
+        hint: "Demande-toi : est-ce que je DOIS payer ça chaque mois (fixe) ? Est-ce nécessaire mais adaptable (courante) ? Ou est-ce un plaisir (loisir) ?",
+        explanation: "Fixes : loyer, abonnement Internet, assurance, crédit. Courantes : nourriture, essence, vêtements, frais médicaux. Loisirs : restaurant, cinéma, Netflix, vacances."
+      },
+      {
+        type: 'fill', text: "Complète : « Les dépenses ________ (nourriture, transport) sont nécessaires mais modulables. »",
+        answers: [["variables courantes","variables","courantes"]], pts: 2,
+        hint: "Ces dépenses sont nécessaires mais leur montant peut varier d'un mois à l'autre...",
+        explanation: "Les dépenses VARIABLES COURANTES sont nécessaires mais modulables (on peut dépenser plus ou moins)."
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Équilibre budgétaire et épargne",
+    desc: "Excédentaire, équilibré, déficitaire — et le rôle de l'épargne",
+    tag: "Comprendre / Appliquer",
+    theory: `
+      <h3>📖 Rappel théorique — Les 3 situations budgétaires</h3>
+      <p>Un budget peut être dans 3 situations :</p>
+      <ul style="margin-left:20px;">
+        <li>✅ <strong>Excédentaire</strong> : Recettes <strong>></strong> Dépenses → On peut <strong>épargner</strong> !</li>
+        <li>⚖️ <strong>Équilibré</strong> : Recettes <strong>=</strong> Dépenses → C'est bien, mais fragile (pas de marge pour les imprévus).</li>
+        <li>❌ <strong>Déficitaire</strong> : Dépenses <strong>></strong> Recettes → <strong>Danger !</strong> Il faut agir vite.</li>
+      </ul>
+      <p><strong>L'épargne</strong> sert de <strong>coussin de sécurité</strong> pour les imprévus. Même 10 €/mois, c'est un début !</p>
+      <p>⚠️ <strong>Attention</strong> : le crédit permet d'acheter tout de suite mais on paie des <strong>intérêts</strong> en plus. L'épargne permet d'acheter <strong>sans payer d'intérêts</strong>.</p>
+      <div class="example-box">
+        <div class="ex-title">💡 Exemple</div>
+        <p>Julie veut un smartphone à 800 €. Avec un crédit : 70 €/mois × 12 mois = 840 € (+ intérêts !). En épargnant 100 €/mois pendant 8 mois = 800 €. Meilleur choix ? L'épargne !</p>
+      </div>
+    `,
+    questions: [
+      {
+        type: 'qcm', text: "Quelle situation décrit un budget dit « excédentaire » ?",
+        options: ["Les recettes sont égales aux dépenses","Les dépenses sont supérieures aux recettes","Les recettes sont supérieures aux dépenses","Le compte bancaire est à zéro"],
+        correct: 2, pts: 2,
+        hint: "Le mot 'excédentaire' vient de 'excédent', c'est-à-dire qu'il y a un SURPLUS. Quel côté est plus grand ?",
+        explanation: "Un budget EXCÉDENTAIRE = les recettes DÉPASSENT les dépenses. Il reste de l'argent pour épargner."
+      },
+      {
+        type: 'fill', text: "Complète : « Un budget est ________ quand les recettes sont égales aux dépenses. »",
+        answers: [["équilibré","equilibre"]], pts: 2,
+        hint: "Quand les deux côtés sont égaux, on dit qu'il y a un... (pense à une balance).",
+        explanation: "Un budget ÉQUILIBRÉ = recettes = dépenses (la balance est en équilibre)."
+      },
+      {
+        type: 'qcm', text: "Quel est l'avantage principal de l'épargne par rapport au crédit ?",
+        options: ["Cela permet d'obtenir l'objet immédiatement","Cela permet d'acheter sans payer d'intérêts","Cela permet de dépasser son budget sans risque","Le crédit est toujours gratuit"],
+        correct: 1, pts: 2,
+        hint: "Quand tu empruntes de l'argent à la banque, tu dois rembourser PLUS que ce que tu as emprunté. Pourquoi ?",
+        explanation: "L'épargne permet d'acheter SANS payer d'intérêts. Le crédit te fait payer plus cher à cause des intérêts."
+      },
+      {
+        type: 'fill', text: "Complète : « L'épargne sert de ________ de sécurité pour faire face aux imprévus. »",
+        answers: [["coussin"]], pts: 2,
+        hint: "C'est un objet moelleux qui amortit les chocs... comme l'épargne amortit les imprévus financiers.",
+        explanation: "L'épargne sert de COUSSIN de sécurité — elle amortit les chocs financiers imprévus."
+      },
+      {
+        type: 'vf', text: "En cas de besoin d'économies urgentes, on doit d'abord réduire le loyer avant les sorties.",
+        correct: false, pts: 2,
+        hint: "Le loyer est une dépense fixe obligatoire. Les sorties sont des loisirs. Que réduit-on en premier ?",
+        explanation: "FAUX — On réduit d'abord les LOISIRS (sorties, restaurant) car ce sont des dépenses non essentielles. Le loyer est une dépense fixe qu'on ne peut pas facilement réduire."
+      },
+      {
+        type: 'qcm', text: "Si un ménage gagne 2 000 € et dépense 2 300 €, comment qualifie-t-on son budget ?",
+        options: ["Excédentaire","Équilibré","Déficitaire","Prévisionnel"],
+        correct: 2, pts: 2,
+        hint: "Les dépenses (2 300) sont plus grandes que les recettes (2 000). C'est un manque, un déficit...",
+        explanation: "Le budget est DÉFICITAIRE car les dépenses (2 300 €) dépassent les recettes (2 000 €). Il manque 300 €."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "La Belgique en chiffres",
+    desc: "Répartition des dépenses, pauvreté, seuils et statistiques belges",
+    tag: "Mémoriser / Comprendre",
+    theory: `
+      <h3>📖 Rappel théorique — Les chiffres clés en Belgique</h3>
+      <p><strong>Répartition du budget des ménages belges :</strong></p>
+      <ul style="margin-left:20px;">
+        <li>🏠 <strong>Logement = 30%</strong> du budget (1 euro sur 3 !)</li>
+        <li>🍕 Alimentation = 14%</li>
+        <li>🚗 Transport = 10-12% (plus élevé en Wallonie : 13%)</li>
+        <li>🎮 Loisirs = 7-8%</li>
+      </ul>
+      <p><strong>Pauvreté en Belgique (2024) :</strong></p>
+      <ul style="margin-left:20px;">
+        <li><strong>18,3%</strong> des Belges (≈ 2,1 millions) risquent la pauvreté</li>
+        <li>Seuil de pauvreté personne seule : <strong>1 522 €</strong> net/mois</li>
+        <li>Seuil famille avec 2 enfants : <strong>3 197 €</strong> net/mois</li>
+        <li>À <strong>Bruxelles</strong> : 1 personne sur <strong>4</strong> (25%) est à risque</li>
+      </ul>
+      <div class="example-box">
+        <div class="ex-title">💡 Exemple</div>
+        <p>Famille Martin (3 000 €/mois) : 900 € logement (30%), 420 € nourriture (14%), 360 € transport (12%). Il reste 1 320 € pour le reste.</p>
+      </div>
+    `,
+    questions: [
+      {
+        type: 'qcm', text: "En Belgique, quel poste représente la dépense n°1 des ménages ?",
+        options: ["L'alimentation","Le logement","Le transport","Les loisirs"],
+        correct: 1, pts: 2,
+        hint: "C'est la dépense qui mange environ 1/3 du budget, soit 30%...",
+        explanation: "Le LOGEMENT est la dépense n°1 des ménages belges, représentant environ 30% du budget."
+      },
+      {
+        type: 'fill', text: "En Belgique, le logement représente en moyenne ________ % du budget des ménages.",
+        answers: [["30","30%"]], pts: 2,
+        hint: "C'est presque un tiers du budget. 1 euro sur 3 va au logement...",
+        explanation: "Le logement représente en moyenne 30% du budget des ménages belges."
+      },
+      {
+        type: 'qcm', text: "Pourquoi le transport pèse-t-il plus lourd en Wallonie qu'à Bruxelles ?",
+        options: ["Parce que les carburants sont plus chers en Wallonie","Parce que les transports en commun y sont plus coûteux","À cause de la dépendance à la voiture et de trajets plus longs","Parce qu'il y a plus de péages en Wallonie"],
+        correct: 2, pts: 2,
+        hint: "En Wallonie, les villes sont plus éloignées. Y a-t-il autant de bus et de trams qu'à Bruxelles ?",
+        explanation: "En Wallonie, les ménages dépendent plus de la voiture (moins de transports en commun, distances plus longues), ce qui augmente la part du transport."
+      },
+      {
+        type: 'qcm', text: "Quel est le seuil de pauvreté net par mois pour une personne seule en Belgique ?",
+        options: ["1 250 €","1 522 €","1 800 €","2 100 €"],
+        correct: 1, pts: 2,
+        hint: "Le chiffre exact est entre 1 500 et 1 600 €...",
+        explanation: "Le seuil de pauvreté pour une personne seule en Belgique est de 1 522 € net/mois."
+      },
+      {
+        type: 'fill', text: "À Bruxelles, une personne sur ________ risque la pauvreté ou l'exclusion sociale.",
+        answers: [["4","quatre"]], pts: 2,
+        hint: "C'est environ 25% de la population bruxelloise. 25% = 1/...",
+        explanation: "À Bruxelles, 1 personne sur 4 (25%) risque la pauvreté ou l'exclusion sociale."
+      },
+      {
+        type: 'vf', text: "Le seuil de pauvreté pour une famille avec deux enfants en Belgique est fixé à 3 197 € net par mois.",
+        correct: true, pts: 2,
+        hint: "C'est un chiffre officiel vu dans le cours. Souviens-toi : 3 197 € pour une famille avec 2 enfants.",
+        explanation: "VRAI — Le seuil de pauvreté pour une famille avec 2 enfants est bien de 3 197 € net par mois."
+      },
+      {
+        type: 'qcm', text: "Si une famille gagne 2 000 €/mois, combien dépense-t-elle en moyenne pour le logement ?",
+        options: ["200 €","400 €","600 €","800 €"],
+        correct: 2, pts: 2,
+        hint: "Le logement = 30% du budget. Calcule : 2 000 × 0,30 = ?",
+        explanation: "30% de 2 000 € = 600 €. Le logement représente environ 30% du budget."
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "Surendettement et solutions",
+    desc: "Cercle vicieux, Centrale des Crédits, CPAS, médiation de dettes",
+    tag: "Comprendre / Analyser",
+    theory: `
+      <h3>📖 Rappel théorique — Le surendettement</h3>
+      <p>Le <strong>surendettement</strong> = quand on n'arrive plus à payer toutes ses dettes avec ses revenus.</p>
+      <p><strong>Causes principales :</strong> perte d'emploi, maladie, divorce, accumulation de crédits.</p>
+      <p><strong>Le cercle vicieux :</strong></p>
+      <p style="text-align:center;font-size:0.95rem;">Événement imprévu → Retards de paiement → Frais supplémentaires (intérêts, pénalités) → Nouveaux crédits → <strong>Spirale infernale !</strong></p>
+      <p><strong>Solutions en Belgique :</strong></p>
+      <ul style="margin-left:20px;">
+        <li>La <strong>Centrale des Crédits</strong> (gérée par la Banque Nationale) enregistre tous les crédits pour prévenir le surendettement.</li>
+        <li>Le <strong>CPAS</strong> propose une <strong>médiation de dettes</strong>.</li>
+        <li>Le <strong>tribunal</strong> peut ordonner un <strong>règlement collectif de dettes</strong>.</li>
+      </ul>
+      <p><strong>5 règles d'or anti-surendettement :</strong></p>
+      <ol style="margin-left:20px;">
+        <li>Faire ses comptes chaque mois</li>
+        <li>D'abord les besoins, ensuite les envies</li>
+        <li>Comparer avant d'acheter</li>
+        <li>Jamais de crédit pour rembourser un crédit</li>
+        <li>Épargner même un peu</li>
+      </ol>
+    `,
+    questions: [
+      {
+        type: 'fill', text: "Complète : « La ________ enregistre tous les crédits pour éviter le surendettement en Belgique. »",
+        answers: [["Centrale des Crédits","centrale des credits","Centrale des crédits"]], pts: 2,
+        hint: "C'est un organisme géré par la Banque Nationale qui enregistre centralement tous les crédits...",
+        explanation: "La CENTRALE DES CRÉDITS (gérée par la Banque Nationale de Belgique) enregistre tous les crédits pour prévenir le surendettement."
+      },
+      {
+        type: 'fill', text: "Complète : « Le surendettement est souvent un ________ dont il est difficile de sortir seul. »",
+        answers: [["cercle vicieux"]], pts: 2,
+        hint: "C'est un phénomène qui se répète et s'aggrave en boucle : dettes → frais → plus de dettes → ...",
+        explanation: "Le surendettement est un CERCLE VICIEUX : retards → frais → nouveaux crédits → spirale infernale."
+      },
+      {
+        type: 'fill', text: "Complète : « Pour les familles en difficulté, la ________ de dettes peut être sollicitée via le CPAS. »",
+        answers: [["médiation","mediation"]], pts: 2,
+        hint: "Le CPAS propose un service où quelqu'un aide à négocier avec les créanciers. On appelle ça une...",
+        explanation: "La MÉDIATION de dettes est un service du CPAS qui aide à négocier avec les créanciers."
+      },
+      {
+        type: 'vf', text: "Le règlement collectif de dettes est une procédure qui se traite devant un tribunal.",
+        correct: true, pts: 2,
+        hint: "C'est une procédure juridique officielle. Où traite-t-on les affaires juridiques ?",
+        explanation: "VRAI — Le règlement collectif de dettes est une procédure judiciaire qui se traite devant le tribunal du travail."
+      },
+      {
+        type: 'vf', text: "L'accumulation de crédits est l'une des causes principales menant au surendettement.",
+        correct: true, pts: 2,
+        hint: "Quand on prend un crédit pour rembourser un autre crédit, que se passe-t-il ?",
+        explanation: "VRAI — L'accumulation de crédits est une cause majeure de surendettement, car les intérêts s'accumulent."
+      },
+      {
+        type: 'qcm', text: "Quel organisme peut aider une personne en situation de surendettement en Belgique ?",
+        options: ["La banque nationale directement","Le CPAS (médiation de dettes)","La police","L'école"],
+        correct: 1, pts: 2,
+        hint: "C'est un organisme public présent dans chaque commune qui aide les personnes en difficulté...",
+        explanation: "Le CPAS (Centre Public d'Action Sociale) propose un service de médiation de dettes pour aider les personnes en difficulté financière."
+      },
+      {
+        type: 'qcm', text: "Quelle règle d'or permet d'éviter de payer trop cher un achat ?",
+        options: ["Faire ses comptes chaque mois","Comparer les prix avant d'acheter","Épargner même un peu","D'abord les besoins, ensuite les envies"],
+        correct: 1, pts: 2,
+        hint: "Avant d'acheter quelque chose de cher, que faut-il faire avec les prix dans différents magasins ?",
+        explanation: "COMPARER avant d'acheter permet de trouver le meilleur prix et d'éviter de payer trop cher."
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "Les documents financiers",
+    desc: "Extrait de compte, facture, ticket de caisse, attestation de soins, ...",
+    tag: "Appliquer / Analyser",
+    theory: `
+      <h3>📖 Rappel théorique — Les documents financiers du ménage</h3>
+      <p>Dans la vie courante, on utilise différents documents pour prouver les entrées et sorties d'argent :</p>
+      <ul style="margin-left:20px;">
+        <li><strong>Extrait de compte bancaire</strong> : document de la banque qui récapitule les entrées et sorties d'argent sur un compte.</li>
+        <li><strong>Ticket de caisse</strong> : preuve d'achat remise par un commerçant (pas de détail TVA).</li>
+        <li><strong>Facture</strong> : document officiel avec détail des prix HTVA et TVAC. Permet aux entreprises de récupérer la TVA.</li>
+        <li><strong>État des dépenses (relevé carte)</strong> : récapitulatif des achats effectués avec une carte Visa/Bancontact.</li>
+        <li><strong>Attestation de soins donnés</strong> : document du médecin pour obtenir un remboursement de la mutuelle.</li>
+        <li><strong>Souche TVA</strong> : document remis au restaurant (obligatoire en Belgique).</li>
+        <li><strong>Quittance</strong> : reçu prouvant le paiement (ex : loyer payé en liquide).</li>
+      </ul>
+      <div class="example-box">
+        <div class="ex-title">💡 Différence facture vs ticket de caisse</div>
+        <p>La facture permet aux entreprises de récupérer la TVA. Le ticket de caisse est une simple preuve d'achat pour les particuliers.</p>
+      </div>
+    `,
+    questions: [
+      {
+        type: 'qcm', text: "Quel document est délivré par la banque pour récapituler les entrées et sorties d'argent ?",
+        options: ["Le ticket de caisse","L'extrait de compte bancaire","La facture","L'attestation de soins"],
+        correct: 1, pts: 2,
+        hint: "C'est un document qui montre toutes les transactions (virements, paiements) sur ton compte...",
+        explanation: "L'EXTRAIT DE COMPTE BANCAIRE récapitule toutes les entrées et sorties d'argent sur un compte."
+      },
+      {
+        type: 'qcm', text: "Quel document est remis par un médecin pour obtenir un remboursement de la mutuelle ?",
+        options: ["Une facture","Un ticket de caisse","Une attestation de soins donnés","Un extrait de compte"],
+        correct: 2, pts: 2,
+        hint: "C'est un document médical qui prouve que tu as reçu des soins. On l'envoie à la mutuelle pour être remboursé...",
+        explanation: "L'ATTESTATION DE SOINS DONNÉS est remise par le médecin pour obtenir un remboursement partiel de la mutuelle."
+      },
+      {
+        type: 'qcm', text: "Quelle est la principale différence entre une facture et un ticket de caisse ?",
+        options: ["Le ticket est plus cher","La facture permet de récupérer la TVA","Le ticket de caisse est en couleur","La facture est gratuite"],
+        correct: 1, pts: 2,
+        hint: "Les entreprises ont besoin d'un document spécifique pour déduire la TVA de leurs achats...",
+        explanation: "La FACTURE détaille les prix HTVA et TVAC et permet aux entreprises de récupérer la TVA. Le ticket de caisse est une simple preuve d'achat."
+      },
+      {
+        type: 'match', text: "Associe chaque description au bon document :",
+        pairs: [
+          {desc:"Récapitulatif des achats effectués avec une carte Visa", answer:"État des dépenses"},
+          {desc:"Document remis après un repas au restaurant", answer:"Souche TVA"},
+          {desc:"Reçu prouvant le paiement du loyer en liquide", answer:"Quittance"},
+          {desc:"Document officiel détaillant prix HTVA et TVAC", answer:"Facture"}
+        ], pts: 4,
+        hint: "Pense à quoi sert chaque document et qui le remet.",
+        explanation: "Carte Visa → état des dépenses. Restaurant → souche TVA. Loyer en liquide → quittance. Prix HTVA/TVAC → facture."
+      },
+      {
+        type: 'vf', text: "Une dépense variable est, par définition, une dépense que l'on ne peut absolument pas modifier.",
+        correct: false, pts: 2,
+        hint: "Le mot 'variable' signifie que quelque chose peut changer, varier...",
+        explanation: "FAUX — Une dépense VARIABLE est justement une dépense dont le montant peut varier. C'est le contraire d'une dépense fixe."
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: "Cas pratique — Construire un budget",
+    desc: "Analyse d'une situation complète : recettes, dépenses, conseils",
+    tag: "Analyser / Évaluer",
+    theory: `
+      <h3>📖 Rappel théorique — Comment construire un budget</h3>
+      <p>Pour établir le budget d'un ménage, il faut :</p>
+      <ol style="margin-left:20px;">
+        <li><strong>Identifier toutes les recettes</strong> (salaires, allocations, revenus sociaux...)</li>
+        <li><strong>Identifier toutes les dépenses</strong> et les classer (fixes, courantes, loisirs)</li>
+        <li><strong>Calculer le total</strong> des entrées et des sorties</li>
+        <li><strong>Calculer la différence</strong> : Entrées − Sorties</li>
+        <li><strong>Analyser la situation</strong> : excédentaire, équilibré ou déficitaire ?</li>
+        <li><strong>Formuler des conseils</strong> si nécessaire</li>
+      </ol>
+      <div class="example-box">
+        <div class="ex-title">💡 Rappel : Types de revenus</div>
+        <p><strong>Revenus du travail</strong> : salaires, jobs étudiants. <strong>Revenus sociaux</strong> : allocations familiales, allocations de chômage, indemnités maladie, remboursement mutuelle.</p>
+      </div>
+    `,
+    questions: [
+      {
+        type: 'budget', text: "Martin et Sophie vivent ensemble à Mons. Martin (vendeur) gagne 1 450 € net/mois. Sophie (employée) gagne 1 320 € net/mois. Pas d'enfant. Dépenses de mars : Loyer 750 €, Électricité 85 €, Eau 35 €, Internet/Tél 65 €, Assurance voiture 45 €, Essence 120 €, Alimentation 520 €, Sport (Sophie) 35 €, Restaurant 80 €, Vêtements 95 €, Soins médicaux 45 €, Cadeaux 60 €.",
+        entrees: [
+          {label:"Salaire Martin", montant:1450},
+          {label:"Salaire Sophie", montant:1320}
+        ],
+        sorties: [
+          {label:"Loyer", montant:750}, {label:"Électricité", montant:85},
+          {label:"Eau", montant:35}, {label:"Internet/Tél", montant:65},
+          {label:"Assurance voiture", montant:45}, {label:"Essence", montant:120},
+          {label:"Alimentation", montant:520}, {label:"Sport", montant:35},
+          {label:"Restaurant", montant:80}, {label:"Vêtements", montant:95},
+          {label:"Soins médicaux", montant:45}, {label:"Cadeaux", montant:60}
+        ],
+        totalEntrees: 2770, totalSorties: 1935, difference: 835,
+        pts: 8,
+        hint: "Additionne d'abord toutes les entrées (salaires). Puis toutes les sorties. La différence = entrées − sorties.",
+        explanation: "Total entrées : 1 450 + 1 320 = 2 770 €. Total sorties : 750+85+35+65+45+120+520+35+80+95+45+60 = 1 935 €. Différence : 2 770 − 1 935 = 835 €."
+      },
+      {
+        type: 'qcm', text: "Avec une différence de +835 €, le budget de Martin et Sophie est :",
+        options: ["Déficitaire","Équilibré","Excédentaire","Impossible à déterminer"],
+        correct: 2, pts: 2,
+        hint: "Les entrées sont PLUS GRANDES que les sorties. Il reste de l'argent...",
+        explanation: "Le budget est EXCÉDENTAIRE : les entrées (2 770 €) sont supérieures aux sorties (1 935 €). Il reste 835 €."
+      },
+      {
+        type: 'qcm', text: "Dans le cas de Martin et Sophie, le loyer est une dépense :",
+        options: ["Variable courante","De loisir","Fixe obligatoire","Exceptionnelle"],
+        correct: 2, pts: 2,
+        hint: "Le loyer revient chaque mois au même montant et on est obligé de le payer...",
+        explanation: "Le loyer est une dépense FIXE OBLIGATOIRE (Priorité 1)."
+      },
+      {
+        type: 'qcm', text: "Que peuvent faire Martin et Sophie avec les 835 € restants ?",
+        options: ["Obligatoirement les dépenser en loisirs","Les placer sur un compte épargne comme coussin de sécurité","Les donner à la banque","Rien, cet argent disparaît"],
+        correct: 1, pts: 2,
+        hint: "Quand il reste de l'argent après les dépenses, on peut constituer une...",
+        explanation: "Ils peuvent ÉPARGNER cet excédent pour constituer un coussin de sécurité en cas d'imprévus ou pour un projet futur."
+      },
+      {
+        type: 'open_qcm', text: "Citez 2 conseils que vous donneriez à ce ménage pour bien gérer leur budget :",
+        options: [
+          "Épargner une partie de l'excédent pour les imprévus",
+          "Dépenser tout en loisirs supplémentaires",
+          "Placer l'argent sur un compte épargne pour un projet futur",
+          "Prendre un crédit pour acheter une voiture de luxe",
+          "Comparer les prix avant d'acheter",
+          "Ne jamais faire ses comptes"
+        ],
+        correctIndices: [0,2,4], minCorrect: 2, pts: 4,
+        hint: "Pense aux 5 règles d'or anti-surendettement et aux avantages de l'épargne...",
+        explanation: "Bons conseils : épargner pour les imprévus, placer sur un compte épargne pour un projet futur, comparer les prix avant d'acheter."
+      }
+    ]
+  }
+];
+
+// ============================================================
+// QUESTION RENDERING ENGINE
+// ============================================================
+let currentQuestionState = {};
+
+function renderTheory(level) {
+  return `<div class="theory-box">${level.theory}</div>`;
+}
+
+function renderQuestion(level, qIdx) {
+  const q = level.questions[qIdx];
+  currentQuestionState = { answered: false, attempts: 0, maxAttempts: (q.type === 'qcm' || q.type === 'vf' || q.type === 'match' || q.type === 'open_qcm') ? 1 : 2, score: 0 };
+  
+  let html = `<div class="question-card" id="qCard">
+    <div class="q-number">Question ${qIdx+1}/${level.questions.length} — ${q.pts} point${q.pts>1?'s':''}</div>
+    <div class="q-text">${q.text}</div>`;
+  
+  if (q.type === 'qcm') {
+    html += `<div class="options" id="optionsWrap">`;
+    q.options.forEach((opt, i) => {
+      html += `<div class="option" data-idx="${i}" onclick="selectOption(this,${i})"><div class="dot"></div><span>${opt}</span></div>`;
+    });
+    html += `</div>`;
+    html += `<div style="margin-top:16px;"><button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkQCM(${qIdx})" disabled>Vérifier</button></div>`;
+  }
+  else if (q.type === 'vf') {
+    html += `<div class="vf-options" id="vfWrap">
+      <button class="vf-btn" data-val="true" onclick="selectVF(this,true)">✅ Vrai</button>
+      <button class="vf-btn" data-val="false" onclick="selectVF(this,false)">❌ Faux</button>
+    </div>`;
+    html += `<button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkVF(${qIdx})" disabled>Vérifier</button>`;
+  }
+  else if (q.type === 'fill') {
+    const nbFields = q.answers.length;
+    html += `<div id="fillWrap">`;
+    for (let i = 0; i < nbFields; i++) {
+      html += `<div style="margin-bottom:10px;"><input type="text" class="input-field" id="fill_${i}" placeholder="Mot ${i+1}..." autocomplete="off"></div>`;
+    }
+    html += `</div>`;
+    html += `<button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkFill(${qIdx})">Vérifier</button>`;
+    currentQuestionState.maxAttempts = 2;
+  }
+  else if (q.type === 'classify') {
+    html += `<div id="classifyWrap">`;
+    q.categories.forEach((cat, ci) => {
+      html += `<div style="margin-bottom:12px;">
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;color:${ci===0?'#ff6b6b':ci===1?'var(--orange)':'var(--accent)'};">${q.catLabels[ci]}</div>
+        <div class="drag-zone" id="zone_${cat}" data-cat="${cat}"></div>
+      </div>`;
+    });
+    html += `<div style="margin-bottom:12px;"><div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;color:var(--text2);">📦 Éléments à classer</div><div class="drag-zone" id="zone_source" data-cat="source">`;
+    const shuffled = [...q.items].sort(() => Math.random() - 0.5);
+    shuffled.forEach((item, i) => {
+      html += `<div class="drag-item" draggable="true" data-correct="${item.cat}" data-name="${item.name}" id="di_${i}">${item.name}</div>`;
+    });
+    html += `</div></div></div>`;
+    html += `<button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkClassify(${qIdx})">Vérifier</button>`;
+  }
+  else if (q.type === 'match') {
+    html += `<div id="matchWrap">`;
+    const shuffledAnswers = [...q.pairs.map(p=>p.answer)].sort(() => Math.random() - 0.5);
+    q.pairs.forEach((pair, i) => {
+      html += `<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+        <div style="flex:1;font-size:0.88rem;color:var(--text);">${pair.desc}</div>
+        <select class="input-field" id="match_${i}" style="flex:0.6;padding:10px;">
+          <option value="">— Choisis —</option>
+          ${shuffledAnswers.map(a => `<option value="${a}">${a}</option>`).join('')}
+        </select>
+      </div>`;
+    });
+    html += `</div>`;
+    html += `<button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkMatch(${qIdx})">Vérifier</button>`;
+  }
+  else if (q.type === 'budget') {
+    html += `<div id="budgetWrap">
+      <table class="budget-table">
+        <tr><th colspan="2" style="color:var(--accent);">ENTRÉES</th><th colspan="2" style="color:var(--error);">SORTIES</th></tr>
+        <tr><th>Poste</th><th>Montant (€)</th><th>Poste</th><th>Montant (€)</th></tr>`;
+    const maxRows = Math.max(q.entrees.length, q.sorties.length);
+    for (let r = 0; r < maxRows; r++) {
+      const e = q.entrees[r];
+      const s = q.sorties[r];
+      html += `<tr>
+        <td>${e ? e.label : ''}</td>
+        <td>${e ? `<input id="be_${r}" data-correct="${e.montant}" placeholder="?">` : ''}</td>
+        <td>${s ? s.label : ''}</td>
+        <td>${s ? `<input id="bs_${r}" data-correct="${s.montant}" placeholder="?">` : ''}</td>
+      </tr>`;
+    }
+    html += `<tr class="total-row">
+      <td><strong>TOTAL ENTRÉES</strong></td><td><input id="btotalE" data-correct="${q.totalEntrees}" placeholder="?"></td>
+      <td><strong>TOTAL SORTIES</strong></td><td><input id="btotalS" data-correct="${q.totalSorties}" placeholder="?"></td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3"><strong>DIFFÉRENCE (Entrées − Sorties)</strong></td>
+      <td><input id="bdiff" data-correct="${q.difference}" placeholder="?"></td>
+    </tr>
+    </table></div>`;
+    html += `<button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkBudget(${qIdx})">Vérifier</button>`;
+    currentQuestionState.maxAttempts = 2;
+  }
+  else if (q.type === 'open_qcm') {
+    html += `<div class="options" id="optionsWrap" style="margin-bottom:4px;">`;
+    q.options.forEach((opt, i) => {
+      html += `<div class="option" data-idx="${i}" onclick="toggleMulti(this,${i})"><div class="dot"></div><span>${opt}</span></div>`;
+    });
+    html += `</div>`;
+    html += `<p style="font-size:0.8rem;color:var(--text3);margin-bottom:12px;">Sélectionne au moins ${q.minCorrect} bonnes réponses.</p>`;
+    html += `<button class="btn btn-primary btn-sm" id="btnCheck" onclick="checkOpenQCM(${qIdx})">Vérifier</button>`;
+  }
+  
+  html += `<div class="feedback" id="feedback"></div>`;
+  html += `<div id="nextBtnWrap" style="margin-top:16px;display:none;">
+    <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()">Question suivante ➜</button>
+  </div>`;
+  html += `</div>`;
+  return html;
+}
+
+// Selection handlers
+let selectedOption = -1;
+let selectedVF = null;
+let multiSelected = [];
+
+function selectOption(el, idx) {
+  if (currentQuestionState.answered) return;
+  document.querySelectorAll('#optionsWrap .option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedOption = idx;
+  document.getElementById('btnCheck').disabled = false;
+}
+
+function selectVF(el, val) {
+  if (currentQuestionState.answered) return;
+  document.querySelectorAll('.vf-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedVF = val;
+  document.getElementById('btnCheck').disabled = false;
+}
+
+function toggleMulti(el, idx) {
+  if (currentQuestionState.answered) return;
+  if (multiSelected.includes(idx)) {
+    multiSelected = multiSelected.filter(i => i !== idx);
+    el.classList.remove('selected');
+  } else {
+    multiSelected.push(idx);
+    el.classList.add('selected');
+  }
+}
+
+// CHECK functions
+function checkQCM(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  const opts = document.querySelectorAll('#optionsWrap .option');
+  
+  if (selectedOption === q.correct) {
+    currentQuestionState.answered = true;
+    opts[selectedOption].classList.add('correct');
+    currentQuestionState.score = q.pts;
+    showFeedback(fb, 'success', `✅ Correct ! ${q.explanation}`);
+    recordAnswer(qIdx, 'green');
+  } else {
+    opts[selectedOption].classList.add('incorrect');
+    showFeedback(fb, 'error', `❌ Incorrect. La bonne réponse était : "${q.options[q.correct]}". ${q.explanation}`);
+    opts[q.correct].classList.add('correct');
+    currentQuestionState.answered = true;
+    currentQuestionState.score = 0;
+    recordAnswer(qIdx, 'red');
+  }
+  finalizeQuestion();
+}
+
+function checkVF(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  const btns = document.querySelectorAll('.vf-btn');
+  
+  if (selectedVF === q.correct) {
+    currentQuestionState.answered = true;
+    btns.forEach(b => { if (b.dataset.val === String(q.correct)) b.classList.add('correct'); });
+    currentQuestionState.score = q.pts;
+    showFeedback(fb, 'success', `✅ Correct ! ${q.explanation}`);
+    recordAnswer(qIdx, 'green');
+  } else {
+    btns.forEach(b => {
+      if (b.dataset.val === String(selectedVF)) b.classList.add('incorrect');
+      if (b.dataset.val === String(q.correct)) b.classList.add('correct');
+    });
+    currentQuestionState.answered = true;
+    currentQuestionState.score = 0;
+    showFeedback(fb, 'error', `❌ Incorrect. ${q.explanation}`);
+    recordAnswer(qIdx, 'red');
+  }
+  finalizeQuestion();
+}
+
+function checkFill(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  let allCorrect = true;
+  
+  for (let i = 0; i < q.answers.length; i++) {
+    const input = document.getElementById(`fill_${i}`);
+    const val = input.value.trim().toLowerCase();
+    const accepted = q.answers[i].map(a => a.toLowerCase());
+    if (accepted.includes(val)) {
+      input.classList.add('correct');
+    } else {
+      input.classList.add('incorrect');
+      allCorrect = false;
+    }
+  }
+  
+  if (allCorrect) {
+    currentQuestionState.answered = true;
+    currentQuestionState.score = q.pts;
+    showFeedback(fb, 'success', `✅ Correct ! ${q.explanation}`);
+    recordAnswer(qIdx, currentQuestionState.attempts === 1 ? 'green' : 'orange');
+  } else if (currentQuestionState.attempts < currentQuestionState.maxAttempts) {
+    showFeedback(fb, 'hint', `💡 Indice : ${q.hint}`);
+    // Reset incorrect fields
+    for (let i = 0; i < q.answers.length; i++) {
+      const input = document.getElementById(`fill_${i}`);
+      if (input.classList.contains('incorrect')) { input.classList.remove('incorrect'); input.value = ''; }
+    }
+    return;
+  } else {
+    currentQuestionState.answered = true;
+    currentQuestionState.score = 0;
+    const correctWords = q.answers.map(a => a[0]).join(', ');
+    showFeedback(fb, 'error', `❌ La bonne réponse était : ${correctWords}. ${q.explanation}`);
+    recordAnswer(qIdx, 'red');
+  }
+  finalizeQuestion();
+}
+
+function checkClassify(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  let correctCount = 0;
+  
+  q.categories.forEach(cat => {
+    const zone = document.getElementById(`zone_${cat}`);
+    zone.querySelectorAll('.drag-item').forEach(item => {
+      if (item.dataset.correct === cat) {
+        item.classList.add('correct');
+        correctCount++;
+      } else {
+        item.classList.add('incorrect');
+      }
+    });
+  });
+  
+  // Check source zone too (items not placed)
+  const sourceZone = document.getElementById('zone_source');
+  sourceZone.querySelectorAll('.drag-item').forEach(item => item.classList.add('incorrect'));
+  
+  const total = q.items.length;
+  const ptsEarned = Math.round((correctCount / total) * q.pts);
+  currentQuestionState.score = ptsEarned;
+  currentQuestionState.answered = true;
+  
+  if (correctCount === total) {
+    showFeedback(fb, 'success', `✅ Parfait ! ${correctCount}/${total} correctes. ${q.explanation}`);
+    recordAnswer(qIdx, 'green');
+  } else if (correctCount >= total * 0.7) {
+    showFeedback(fb, 'hint', `🔄 ${correctCount}/${total} correctes. ${q.explanation}`);
+    recordAnswer(qIdx, 'orange');
+  } else {
+    showFeedback(fb, 'error', `❌ ${correctCount}/${total} correctes. ${q.explanation}`);
+    recordAnswer(qIdx, 'red');
+  }
+  finalizeQuestion();
+}
+
+function checkMatch(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  let correct = 0;
+  
+  q.pairs.forEach((pair, i) => {
+    const sel = document.getElementById(`match_${i}`);
+    if (sel.value === pair.answer) {
+      sel.classList.add('correct');
+      correct++;
+    } else {
+      sel.classList.add('incorrect');
+    }
+  });
+  
+  const ptsEarned = Math.round((correct / q.pairs.length) * q.pts);
+  currentQuestionState.score = ptsEarned;
+  currentQuestionState.answered = true;
+  
+  if (correct === q.pairs.length) {
+    showFeedback(fb, 'success', `✅ Parfait ! Toutes les associations sont correctes. ${q.explanation}`);
+    recordAnswer(qIdx, 'green');
+  } else {
+    showFeedback(fb, 'error', `❌ ${correct}/${q.pairs.length} correctes. ${q.explanation}`);
+    recordAnswer(qIdx, correct > 0 ? 'orange' : 'red');
+  }
+  finalizeQuestion();
+}
+
+function checkBudget(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  let correct = 0;
+  let total = 0;
+  
+  const allInputs = document.querySelectorAll('#budgetWrap input');
+  allInputs.forEach(inp => {
+    total++;
+    const val = parseFloat(inp.value.replace(',','.')) || 0;
+    const exp = parseFloat(inp.dataset.correct);
+    if (Math.abs(val - exp) <= 0.02) {
+      inp.style.borderColor = 'var(--success)';
+      inp.style.background = 'rgba(34,214,138,0.1)';
+      correct++;
+    } else {
+      inp.style.borderColor = 'var(--error)';
+      inp.style.background = 'rgba(255,64,96,0.05)';
+    }
+  });
+  
+  if (correct === total) {
+    currentQuestionState.answered = true;
+    currentQuestionState.score = q.pts;
+    showFeedback(fb, 'success', `✅ Parfait ! Tous les montants sont corrects. ${q.explanation}`);
+    recordAnswer(qIdx, currentQuestionState.attempts === 1 ? 'green' : 'orange');
+    finalizeQuestion();
+  } else if (currentQuestionState.attempts < currentQuestionState.maxAttempts) {
+    showFeedback(fb, 'hint', `💡 ${correct}/${total} montants corrects. ${q.hint}`);
+    allInputs.forEach(inp => {
+      if (inp.style.borderColor !== 'var(--success)') {
+        inp.style.borderColor = 'var(--border)';
+        inp.style.background = 'var(--bg)';
+      }
+    });
+    return;
+  } else {
+    currentQuestionState.answered = true;
+    const ptsEarned = Math.round((correct / total) * q.pts);
+    currentQuestionState.score = ptsEarned;
+    // Show correct values
+    allInputs.forEach(inp => {
+      if (inp.style.borderColor !== 'var(--success)') {
+        inp.value = inp.dataset.correct;
+        inp.style.borderColor = 'var(--orange)';
+        inp.style.background = 'rgba(255,138,61,0.08)';
+      }
+    });
+    showFeedback(fb, 'error', `❌ ${correct}/${total} corrects. ${q.explanation}`);
+    recordAnswer(qIdx, correct > total*0.5 ? 'orange' : 'red');
+    finalizeQuestion();
+  }
+}
+
+function checkOpenQCM(qIdx) {
+  const q = LEVELS[APP.currentLevel].questions[qIdx];
+  currentQuestionState.attempts++;
+  const fb = document.getElementById('feedback');
+  const opts = document.querySelectorAll('#optionsWrap .option');
+  
+  let correctSelected = 0;
+  let incorrectSelected = 0;
+  
+  multiSelected.forEach(idx => {
+    if (q.correctIndices.includes(idx)) {
+      opts[idx].classList.add('correct');
+      correctSelected++;
+    } else {
+      opts[idx].classList.add('incorrect');
+      incorrectSelected++;
+    }
+  });
+  
+  // Show missed correct ones
+  q.correctIndices.forEach(ci => {
+    if (!multiSelected.includes(ci)) opts[ci].classList.add('correct');
+  });
+  
+  currentQuestionState.answered = true;
+  const ptsEarned = incorrectSelected === 0 && correctSelected >= q.minCorrect ? q.pts : Math.max(0, Math.round((correctSelected / q.correctIndices.length) * q.pts) - incorrectSelected);
+  currentQuestionState.score = Math.max(0, ptsEarned);
+  
+  if (correctSelected >= q.minCorrect && incorrectSelected === 0) {
+    showFeedback(fb, 'success', `✅ Correct ! ${q.explanation}`);
+    recordAnswer(qIdx, 'green');
+  } else {
+    showFeedback(fb, 'error', `❌ ${q.explanation}`);
+    recordAnswer(qIdx, correctSelected > 0 ? 'orange' : 'red');
+  }
+  finalizeQuestion();
+}
+
+function showFeedback(el, type, msg) {
+  el.className = `feedback show ${type}`;
+  el.innerHTML = msg;
+}
+
+function recordAnswer(qIdx, color) {
+  const lvl = APP.currentLevel;
+  if (!APP.levelResults[lvl]) APP.levelResults[lvl] = {green:0, orange:0, red:0, pts:0, maxPts:0};
+  APP.levelResults[lvl][color]++;
+  APP.levelResults[lvl].pts += currentQuestionState.score;
+  APP.levelResults[lvl].maxPts += LEVELS[lvl].questions[qIdx].pts;
+  APP.score += currentQuestionState.score;
+  APP.maxScore += LEVELS[lvl].questions[qIdx].pts;
+  if (color === 'green') APP.streak++; else APP.streak = 0;
+  updateHeader();
+}
+
+function finalizeQuestion() {
+  document.getElementById('btnCheck').style.display = 'none';
+  document.getElementById('nextBtnWrap').style.display = 'block';
+  // Disable all inputs
+  document.querySelectorAll('.option, .vf-btn, .drag-item, select, input').forEach(el => {
+    el.style.pointerEvents = 'none';
+  });
+}
+
+function nextQuestion() {
+  APP.currentQ++;
+  const level = LEVELS[APP.currentLevel];
+  if (APP.currentQ >= level.questions.length) {
+    showLevelBilan();
+  } else {
+    selectedOption = -1; selectedVF = null; multiSelected = [];
+    document.getElementById('exerciseContent').innerHTML = renderQuestion(level, APP.currentQ);
+    initDragDrop();
+  }
+}
+
+// ============================================================
+// DRAG & DROP
+// ============================================================
+function initDragDrop() {
+  const items = document.querySelectorAll('.drag-item');
+  const zones = document.querySelectorAll('.drag-zone');
+  
+  items.forEach(item => {
+    item.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', item.id); });
+    // Touch support
+    item.addEventListener('touchstart', e => { item.style.opacity = '0.6'; }, {passive:true});
+    item.addEventListener('touchend', e => { item.style.opacity = '1'; }, {passive:true});
+  });
+  
+  zones.forEach(zone => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain');
+      const item = document.getElementById(id);
+      if (item) zone.appendChild(item);
+    });
+  });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showHub() {
+  showScreen('screenHub');
+  renderLevelGrid();
+  document.getElementById('headerStats').style.display = 'flex';
+  updateHeader();
+}
+
+function renderLevelGrid() {
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lvl, i) => {
+    const completed = APP.completedExercises.includes(i);
+    const locked = i > 0 && !APP.completedExercises.includes(i - 1);
+    const res = APP.levelResults[i];
+    let starsHtml = '';
+    if (completed && res) {
+      const pct = res.maxPts > 0 ? (res.pts / res.maxPts * 100) : 0;
+      if (pct >= 90) starsHtml = '⭐⭐⭐';
+      else if (pct >= 70) starsHtml = '⭐⭐';
+      else if (pct >= 45) starsHtml = '⭐';
+      else starsHtml = '☆';
+    }
+    grid.innerHTML += `<div class="level-card ${completed?'completed':''} ${locked?'locked':''}" onclick="${locked?'':'startLevel('+i+')'}">
+      <div class="lvl-stars">${locked ? '🔒' : starsHtml}</div>
+      <div class="lvl-num">NIVEAU ${i+1}</div>
+      <div class="lvl-title">${lvl.title}</div>
+      <div class="lvl-desc">${lvl.desc}</div>
+      <div class="lvl-tag">${lvl.tag}</div>
+    </div>`;
+  });
+}
+
+function startLevel(idx) {
+  // Sécurité : vérifier que le niveau est bien débloqué
+  if (idx > 0 && !APP.completedExercises.includes(idx - 1)) return;
+  
+  APP.currentLevel = idx;
+  APP.currentQ = 0;
+  selectedOption = -1; selectedVF = null; multiSelected = [];
+  if (!APP.levelResults[idx]) APP.levelResults[idx] = {green:0, orange:0, red:0, pts:0, maxPts:0};
+  else { APP.levelResults[idx] = {green:0, orange:0, red:0, pts:0, maxPts:0}; }
+  
+  APP.scoreBeforeExercise = APP.score;
+  startExerciseTimer(idx);
+  
+  showScreen('screenExercise');
+  const level = LEVELS[idx];
+  document.getElementById('exerciseContent').innerHTML = renderTheory(level) + renderQuestion(level, 0);
+  initDragDrop();
+}
+
+function showLevelBilan() {
+  const lvl = APP.currentLevel;
+  const res = APP.levelResults[lvl];
+  const level = LEVELS[lvl];
+  const total = level.questions.length;
+  const pct = res.maxPts > 0 ? Math.round(res.pts / res.maxPts * 100) : 0;
+  
+  let medal = '🥉'; let grade = 'D'; let gradeClass = 'grade-d'; let msg = 'Revois la théorie et réessaie !';
+  if (pct >= 85) { medal = '🏆'; grade = 'A — Excellent'; gradeClass = 'grade-a'; msg = 'Tu maîtrises parfaitement ce chapitre !'; }
+  else if (pct >= 65) { medal = '🥇'; grade = 'B — Très bien'; gradeClass = 'grade-b'; msg = 'Beau travail, encore quelques détails à revoir.'; }
+  else if (pct >= 45) { medal = '🥈'; grade = 'C — Satisfaisant'; gradeClass = 'grade-c'; msg = 'Pas mal, mais revois les points faibles.'; }
+  
+  // Stop timer and track
+  const timerResult = stopExerciseTimer(lvl);
+  if (!APP.completedExercises.includes(lvl)) {
+    APP.completedExercises.push(lvl);
+    if (timerResult) {
+      sendResult(level.title, res.pts, res.maxPts, timerResult.temps);
+    }
+  }
+  
+  let html = `<div class="medal">${medal}</div>
+    <h2>Niveau ${lvl+1} — ${level.title}</h2>
+    <div class="grade ${gradeClass}">${grade}</div>
+    <p style="color:var(--text2);margin:8px 0 16px;">${msg}</p>
+    <div class="legend">
+      <span><div class="dot-g"></div> 1er essai : ${res.green}</span>
+      <span><div class="dot-o"></div> 2e essai : ${res.orange}</span>
+      <span><div class="dot-r"></div> Non trouvé : ${res.red}</span>
+    </div>
+    <p style="font-size:1.1rem;font-weight:700;margin:12px 0;">Score : ${res.pts}/${res.maxPts} (${pct}%)</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;">`;
+  
+  if (lvl < LEVELS.length - 1) {
+    html += `<button class="btn btn-primary" onclick="startLevel(${lvl+1})">Niveau suivant ➜</button>`;
+  }
+  html += `<button class="btn btn-secondary" onclick="startLevel(${lvl})">🔄 Recommencer</button>
+    <button class="btn btn-secondary" onclick="showHub()">🏠 Menu</button>`;
+  
+  if (APP.completedExercises.length === LEVELS.length) {
+    html += `<button class="btn btn-orange" onclick="showFinalBilan()">📊 Bilan final</button>`;
+  }
+  html += `</div>`;
+  
+  document.getElementById('levelBilanContent').innerHTML = html;
+  showScreen('screenLevelBilan');
+  
+  if (pct >= 70) launchConfetti();
+}
+
+function showFinalBilan() {
+  let totalPts = 0, totalMax = 0, totalGreen = 0, totalOrange = 0, totalRed = 0;
+  let tableRows = '';
+  
+  LEVELS.forEach((lvl, i) => {
+    const res = APP.levelResults[i] || {green:0, orange:0, red:0, pts:0, maxPts:0};
+    totalPts += res.pts; totalMax += res.maxPts;
+    totalGreen += res.green; totalOrange += res.orange; totalRed += res.red;
+    tableRows += `<tr>
+      <td>${lvl.title}</td>
+      <td style="color:var(--success);">${res.green}</td>
+      <td style="color:var(--orange);">${res.orange}</td>
+      <td style="color:var(--error);">${res.red}</td>
+      <td><strong>${res.pts}/${res.maxPts}</strong></td>
+    </tr>`;
+  });
+  
+  const pct = totalMax > 0 ? Math.round(totalPts / totalMax * 100) : 0;
+  let grade, gradeClass, medal, msg;
+  if (pct >= 85) { grade='A — Excellent'; gradeClass='grade-a'; medal='🏆'; msg='Tu es prêt(e) pour l\'évaluation !'; }
+  else if (pct >= 65) { grade='B — Très bien'; gradeClass='grade-b'; medal='🥇'; msg='Bon travail ! Revois les quelques points faibles.'; }
+  else if (pct >= 45) { grade='C — Satisfaisant'; gradeClass='grade-c'; medal='🥈'; msg='Revois les niveaux où tu as eu le plus de rouge.'; }
+  else { grade='D — À retravailler'; gradeClass='grade-d'; medal='🥉'; msg='Je te conseille de recommencer et de bien relire la théorie.'; }
+  
+  let html = `<div class="medal" style="font-size:4rem;">${medal}</div>
+    <h2>Bilan Final</h2>
+    <div class="grade ${gradeClass}">${grade}</div>
+    <p style="color:var(--text2);margin:8px 0 20px;">${msg}</p>
+    <div class="legend">
+      <span><div class="dot-g"></div> 1er essai : ${totalGreen}</span>
+      <span><div class="dot-o"></div> 2e essai : ${totalOrange}</span>
+      <span><div class="dot-r"></div> Non trouvé : ${totalRed}</span>
+    </div>
+    <table class="bilan-table">
+      <tr><th>Niveau</th><th>✅</th><th>🔄</th><th>👁</th><th>Score</th></tr>
+      ${tableRows}
+      <tr class="total-row"><td><strong>TOTAL</strong></td><td style="color:var(--success);"><strong>${totalGreen}</strong></td><td style="color:var(--orange);"><strong>${totalOrange}</strong></td><td style="color:var(--error);"><strong>${totalRed}</strong></td><td><strong>${totalPts}/${totalMax} (${pct}%)</strong></td></tr>
+    </table>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;">
+      <button class="btn btn-primary" onclick="restartGame()">🔄 Rejouer tout</button>
+      <button class="btn btn-secondary" onclick="showHub()">🏠 Menu</button>
+      <button class="btn btn-lb" onclick="openLB()">🏆 Classement</button>
+    </div>`;
+  
+  document.getElementById('finalBilanContent').innerHTML = html;
+  showScreen('screenFinalBilan');
+  if (pct >= 70) launchConfetti();
+}
+
+function restartGame() {
+  TRACKING.sessionId = new Date().toISOString();
+  APP.score = 0; APP.maxScore = 0; APP.streak = 0;
+  APP.completedExercises = [];
+  APP.exerciseTimes = {};
+  APP.exerciseScores = {};
+  APP.scoreBeforeExercise = 0;
+  APP.levelResults = {};
+  APP.globalTimerStart = Date.now();
+  updateHeader();
+  showHub();
+}
+
+function updateHeader() {
+  document.getElementById('hScore').textContent = APP.score;
+  document.getElementById('hStreak').textContent = APP.streak;
+  const totalQ = LEVELS.reduce((s,l) => s + l.questions.length, 0);
+  const doneQ = Object.values(APP.levelResults).reduce((s,r) => s + r.green + r.orange + r.red, 0);
+  document.getElementById('hProgress').style.width = (totalQ > 0 ? Math.round(doneQ/totalQ*100) : 0) + '%';
+}
+
+// ============================================================
+// TRACKING SYSTEM
+// ============================================================
+function showEmailModal() {
+  const saved = localStorage.getItem('budget_email');
+  if (saved) document.getElementById('emailInput').value = saved;
+  document.getElementById('emailModal').classList.add('show');
+}
+
+function validateEmail() {
+  const email = document.getElementById('emailInput').value.trim().toLowerCase();
+  if (!email || !email.includes('@')) {
+    document.getElementById('emailError').style.display = 'block';
+    document.getElementById('emailError').textContent = 'Veuillez entrer une adresse email valide.';
+    return;
+  }
+  
+  document.getElementById('emailError').style.display = 'none';
+  
+  // JSONP check_email (GET via JSONP comme spécifié dans la doc)
+  const cbName = 'cb_email_' + Date.now();
+  const timeout = setTimeout(() => {
+    delete window[cbName];
+    const s = document.getElementById(cbName);
+    if (s) s.remove();
+    document.getElementById('emailError').style.display = 'block';
+    document.getElementById('emailError').textContent = 'Erreur de connexion au serveur. Réessayez.';
+  }, 10000);
+  
+  window[cbName] = function(resp) {
+    clearTimeout(timeout);
+    delete window[cbName];
+    const s = document.getElementById(cbName);
+    if (s) s.remove();
+    if (resp && resp.found) {
+      acceptEmail(email, resp.classe || '');
+    } else {
+      document.getElementById('emailError').style.display = 'block';
+      document.getElementById('emailError').textContent = 'Email non reconnu. Vérifie ton adresse.';
+    }
+  };
+  
+  const url = `${TRACKING.scriptUrl}?action=check_email&email=${encodeURIComponent(email)}&callback=${cbName}`;
+  const s = document.createElement('script');
+  s.id = cbName; s.src = url;
+  s.onerror = () => {
+    clearTimeout(timeout); delete window[cbName]; s.remove();
+    document.getElementById('emailError').style.display = 'block';
+    document.getElementById('emailError').textContent = 'Erreur de connexion. Vérifie ta connexion internet.';
+  };
+  document.body.appendChild(s);
+}
+
+function acceptEmail(email, classe) {
+  APP.email = email;
+  APP.classe = classe;
+  localStorage.setItem('budget_email', email);
+  TRACKING.sessionId = new Date().toISOString();
+  APP.globalTimerStart = Date.now();
+  document.getElementById('emailModal').classList.remove('show');
+  showHub();
+}
+
+function startExerciseTimer(idx) {
+  APP.exerciseTimes[idx] = Date.now();
+}
+
+function stopExerciseTimer(idx) {
+  if (!APP.exerciseTimes[idx]) return null;
+  const elapsed = Math.round((Date.now() - APP.exerciseTimes[idx]) / 1000);
+  const res = APP.levelResults[idx];
+  return { temps: elapsed, points: res ? res.pts : 0 };
+}
+
+function sendResult(exerciseName, points, pointsMax, temps) {
+  if (!APP.email) return;
+  const payload = {
+    email: APP.email.toLowerCase().trim(),
+    classe: APP.classe || '',
+    app: TRACKING.appName,
+    niveau: exerciseName,
+    points: points,
+    pointsMax: pointsMax,
+    temps: temps,
+    sessionId: TRACKING.sessionId,
+    totalNiveaux: TRACKING.totalNiveaux
+  };
+  
+  // POST avec fetch (mode no-cors) comme spécifié dans la doc
+  fetch(TRACKING.scriptUrl, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(payload)
+  }).catch(err => console.warn('Tracking POST error:', err));
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+function openLB() { document.getElementById('lbModal').classList.add('show'); loadLB('app'); }
+function closeLB() { document.getElementById('lbModal').classList.remove('show'); }
+
+function loadLB(tab) {
+  document.querySelectorAll('.lbTab').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const content = document.getElementById('lbContent');
+  content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2);">Chargement...</div>';
+  
+  const action = tab === 'app' ? 'leaderboard_app' : 'leaderboard_global';
+  const cbName = 'cb_lb_' + Date.now();
+  
+  const timeout = setTimeout(() => {
+    delete window[cbName];
+    content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2);">⏳ Impossible de charger le classement</div>';
+  }, 10000);
+  
+  window[cbName] = function(resp) {
+    clearTimeout(timeout); delete window[cbName];
+    const s = document.getElementById(cbName); if(s)s.remove();
+    const lbData = resp && (resp.leaderboard || resp.data);
+    if (!lbData || lbData.length === 0) {
+      content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2);">🏁 Aucun résultat pour le moment</div>';
+      return;
+    }
+    renderLeaderboard(lbData, tab);
+  };
+  
+  let url = `${TRACKING.scriptUrl}?action=${action}&callback=${cbName}&mode=last`;
+  if (tab === 'app') url += `&app=${encodeURIComponent(TRACKING.appName)}`;
+  if (APP.classe) url += `&classe=${encodeURIComponent(APP.classe)}`;
+  const s = document.createElement('script');
+  s.id = cbName; s.src = url;
+  s.onerror = () => { clearTimeout(timeout); delete window[cbName]; s.remove(); content.innerHTML = '<div style="text-align:center;padding:40px;color:#ff4060;">⚠️ Erreur de connexion</div>'; };
+  document.body.appendChild(s);
+}
+
+function renderLeaderboard(data, tab) {
+  const content = document.getElementById('lbContent');
+  const myEmail = (APP.email || '').toLowerCase();
+  
+  if (tab === 'global' && data.length > 0) {
+    data = data.slice().sort((a,b) => {
+      const pctA = a.pct || 0, pctB = b.pct || 0;
+      if (pctB !== pctA) return pctB - pctA;
+      return (a.totalTemps||0) - (b.totalTemps||0);
+    });
+    data.forEach((entry,i) => { entry.rang = i+1; });
+  }
+  
+  const me = data.find(r => r.email === myEmail);
+  let html = '';
+  
+  if (me) {
+    const pct = me.pct != null ? me.pct : 0;
+    const count = tab === 'app' ? (me.niveauxCompletes||0) : (me.appsCompletes||0);
+    html += `<div style="background:rgba(34,214,138,0.08);border:1px solid rgba(34,214,138,0.3);border-radius:12px;padding:16px;margin-bottom:16px;display:flex;justify-content:space-around;text-align:center;">
+      <div><div style="font-size:1.3rem;font-weight:800;color:var(--accent);">#${me.rang}</div><div style="font-size:0.7rem;color:var(--text2);">RANG</div></div>
+      <div><div style="font-size:1.3rem;font-weight:800;">${me.totalPoints}</div><div style="font-size:0.7rem;color:var(--text2);">POINTS</div></div>
+      <div><div style="font-size:1.3rem;font-weight:800;color:${pct>=80?'#22d68a':pct>=50?'#ff8a3d':'#ff4060'};">${pct}%</div><div style="font-size:0.7rem;color:var(--text2);">RÉUSSITE</div></div>
+    </div>`;
+  }
+  
+  const medals = ['🥇','🥈','🥉'];
+  html += '<table style="width:100%;border-collapse:collapse;font-size:0.85rem;"><tr style="border-bottom:1px solid var(--border);"><th style="text-align:left;padding:8px 4px;color:var(--text2);font-size:0.72rem;">#</th><th style="text-align:left;padding:8px 4px;color:var(--text2);font-size:0.72rem;">Élève</th><th style="text-align:right;padding:8px 4px;color:var(--text2);font-size:0.72rem;">Pts</th><th style="text-align:right;padding:8px 4px;color:var(--text2);font-size:0.72rem;">%</th><th style="text-align:right;padding:8px 4px;color:var(--text2);font-size:0.72rem;">Temps</th></tr>';
+  
+  data.forEach(row => {
+    const r = row.rang||0;
+    const name = row.email.split('@')[0].split(/[._-]/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    const pct = row.pct!=null?row.pct:0;
+    const temps = row.totalTemps||0;
+    const isMe = row.email===myEmail;
+    const pctC = pct>=80?'#22d68a':pct>=50?'#ff8a3d':'#ff4060';
+    let tStr='—'; if(temps>0){const m=Math.floor(temps/60),s=temps%60;tStr=m>0?m+'m'+String(s).padStart(2,'0')+'s':s+'s';}
+    html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);background:${isMe?'rgba(34,214,138,0.08)':'transparent'};"><td style="padding:8px 4px;font-weight:700;">${r<=3?medals[r-1]:r}</td><td style="padding:8px 4px;${isMe?'font-weight:800;color:var(--accent);':''}">${name}</td><td style="padding:8px 4px;text-align:right;font-weight:700;color:var(--accent);">${row.totalPoints}</td><td style="padding:8px 4px;text-align:right;font-weight:700;color:${pctC};">${pct}%</td><td style="padding:8px 4px;text-align:right;color:var(--text2);font-family:monospace;font-size:0.78rem;">${tStr}</td></tr>`;
+  });
+  html += '</table>';
+  content.innerHTML = html;
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function launchConfetti() {
+  const box = document.getElementById('confettiBox');
+  box.innerHTML = '';
+  const colors = ['#22d68a','#ff8a3d','#4ade80','#ff4060','#a78bfa','#fbbf24'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 2 + 's';
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    box.appendChild(piece);
+  }
+  setTimeout(() => box.innerHTML = '', 4000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  // Pre-fill email if saved
+  const saved = localStorage.getItem('budget_email');
+  if (saved) document.getElementById('emailInput').value = saved;
+}
+
+init();
+</script>
+</body>
+</html>
